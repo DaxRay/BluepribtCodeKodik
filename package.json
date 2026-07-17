@@ -1,0 +1,115 @@
+{
+  "name": "kodik-blueprint",
+  "displayName": "Kodik Blueprint",
+  "description": "IDA-like blueprint graph of your whole project — expand modules, files, and symbols to read large codebases without docs.",
+  "version": "0.1.0",
+  "publisher": "kodik-blueprint",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "kodikBlueprint.open",
+        "title": "Blueprint: Open Project Graph",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "kodikBlueprint.refresh",
+        "title": "Blueprint: Refresh Graph",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "kodik-blueprint",
+          "title": "Blueprint",
+          "icon": "$(type-hierarchy)"
+        }
+      ]
+    },
+    "views": {
+      "kodik-blueprint": [
+        {
+          "type": "webview",
+          "id": "kodikBlueprint.view",
+          "name": "Project Blueprint"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "kodikBlueprint.refresh",
+          "when": "view == kodikBlueprint.view",
+          "group": "navigation"
+        },
+        {
+          "command": "kodikBlueprint.open",
+          "when": "view == kodikBlueprint.view",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "kodikBlueprint.open"
+        },
+        {
+          "command": "kodikBlueprint.refresh"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Kodik Blueprint",
+      "properties": {
+        "kodikBlueprint.autoOpenOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the project blueprint panel when the extension starts."
+        },
+        "kodikBlueprint.maxFiles": {
+          "type": "number",
+          "default": 800,
+          "description": "Maximum number of source files to analyze."
+        },
+        "kodikBlueprint.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/dist/**",
+            "**/out/**",
+            "**/.git/**",
+            "**/vendor/**",
+            "**/build/**",
+            "**/.next/**",
+            "**/target/**"
+          ],
+          "description": "Glob patterns to exclude from the graph."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.3.3"
+  }
+}

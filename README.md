@@ -1,108 +1,124 @@
 # Kodik Blueprint
 
-IDA-подобный **blueprint / граф всего проекта** для [Kodik](https://kodik.ru/) и VS Code.
+IDA-like **project blueprint** for [Kodik](https://kodik.ru/) (and VS Code / Cursor).
 
-Расширение сканирует workspace и рисует раскрываемый чертёж кода: папки → файлы → классы / функции / типы + связи импортов. Нужно, чтобы читать большие репозитории без документации.
-
-> Перед публикацией можно добавить скриншот: `docs/preview.png` и вставить `![Blueprint](docs/preview.png)`.
+Turns a whole codebase into an expandable graph: folders → files → classes / functions / types, plus import edges — so you can read large projects without documentation.
 
 ---
 
-## Возможности
+## Features
 
-- Автооткрытие blueprint при старте расширения
-- Иерархия: workspace → folder → file → symbol
-- Рёбра импортов между файлами (relative imports)
-- Парсеры: TypeScript/JavaScript, Python, Go, Rust, Java/Kotlin, C#, C/C++ и др.
-- Панорамирование, zoom, expand/collapse, открытие символа в редакторе
-- Боковая панель **Blueprint** + полноэкранная панель
+- Auto-opens blueprint on extension start
+- Hierarchy: workspace → folder → file → symbol
+- Import edges between files (relative imports)
+- Parsers: TypeScript/JavaScript, Python, Go, Rust, Java/Kotlin, C#, C/C++, and more
+- Pan, zoom, expand/collapse, jump to symbol in editor
+- Side view **Blueprint** + full editor panel
 
-## Требования
+## Requirements
 
-- [Kodik](https://kodik.ru/) **или** VS Code / Cursor / любой VS Code-совместимый редактор
-- Node.js **18+** (для сборки)
-- Открытая папка workspace (не одиночный файл)
+- [Kodik](https://aikodik.ru/download) **or** VS Code / Cursor / any VS Code-compatible editor
+- Node.js **18+** (to build)
+- An opened **folder** workspace (not a single file)
 
 ---
 
-## Быстрый старт (пользователь)
+## Install (users)
 
-### Вариант A — установить VSIX
+### Option A — VSIX from Releases
 
-1. Скачайте `.vsix` из [Releases](../../releases) **или** соберите сами (см. ниже).
-2. В Kodik / VS Code:
+1. Download `kodik-blueprint-*.vsix` from [Releases](../../releases).
+2. In Kodik / VS Code:
    - `Ctrl+Shift+P` → **Extensions: Install from VSIX…**
-   - выберите файл `kodik-blueprint-0.1.0.vsix`
-3. Откройте любой проект.
-4. Команда: **Blueprint: Open Project Graph**  
-   или иконка **Blueprint** на activity bar слева.
+   - pick the `.vsix` file
+3. Open any project folder.
+4. Run **Blueprint: Open Project Graph**  
+   or click the **Blueprint** icon on the activity bar.
 
-### Вариант B — разработка / Extension Host
+### Option B — from source
 
 ```bash
-git clone https://github.com/<YOUR_USER>/kodik-blueprint.git
+git clone https://github.com/DaxRay/BluepribtCodeKodik
 cd kodik-blueprint
 npm install
 npm run compile
 ```
 
-Дальше один из способов:
-
-**Kodik**
-
-```bash
-# если бинарник называется kodik:
-kodik --extensionDevelopmentPath="$PWD" /path/to/any/project
-
-# AppImage:
-./Kodik-*.AppImage --extensionDevelopmentPath="$PWD" /path/to/any/project
-```
-
-**VS Code**
-
-```bash
-code --extensionDevelopmentPath="$PWD" /path/to/any/project
-```
-
-**Из IDE**
-
-1. Откройте папку `kodik-blueprint` в Kodik/VS Code
-2. `F5` → **Run Extension**
-3. В новом окне откройте интересующий репозиторий
+Then run with Extension Host (see below).
 
 ---
 
-## Управление графом
+## Run with Kodik (recommended)
 
-| Действие | Как |
+Kodik is based on VS Code and accepts the same `--extensionDevelopmentPath` flag.
+
+```bash
+# 1) Build the extension
+cd /path/to/kodik-blueprint
+npm install
+npm run compile
+
+# 2) Download Kodik for Linux (AppImage), if you don't have it yet
+#    https://aikodik.ru/download
+#    or:
+# curl -L -o ~/Apps/Kodik-2.1.0.AppImage \
+#   https://kodik.s3.ru-3.storage.selcloud.ru/releases/linux/2.1.0/Kodik-2.1.0.AppImage
+# chmod +x ~/Apps/Kodik-2.1.0.AppImage
+
+# 3) Launch Kodik with this extension loaded + any project to visualize
+~/Apps/Kodik-2.1.0.AppImage \
+  --extensionDevelopmentPath="$PWD" \
+  /path/to/project-you-want-to-explore
+```
+
+Inside Kodik:
+
+1. Wait for the blueprint panel (auto-open is on by default), **or**
+2. `Ctrl+Shift+P` → **Blueprint: Open Project Graph**
+
+### VS Code / Cursor fallback
+
+```bash
+code --extensionDevelopmentPath="$PWD" /path/to/project
+# or
+cursor --extensionDevelopmentPath="$PWD" /path/to/project
+```
+
+### From the IDE (F5)
+
+1. Open the `kodik-blueprint` folder in Kodik / VS Code
+2. Press **F5** → **Run Extension**
+3. In the new window, open the repo you want to blueprint
+
+---
+
+## Graph controls
+
+| Action | How |
 |---|---|
-| Панорама | Drag по пустому месту |
-| Zoom | Колёсико мыши |
-| Выбрать узел | Клик |
-| Раскрыть / свернуть | Double-click |
-| Открыть в редакторе | Inspector → **Open** |
-| Глубина | Слайдер **Depth** (1–5) |
-| Рёбра импортов | Чекбокс **Imports** |
-| Перескан | Кнопка **Refresh** или команда **Blueprint: Refresh Graph** |
+| Pan | Drag empty canvas |
+| Zoom | Mouse wheel |
+| Select node | Click |
+| Expand / collapse | Double-click |
+| Open in editor | Inspector → **Open** |
+| Depth | **Depth** slider (1–5) |
+| Import wires | **Imports** checkbox |
+| Rescan | **Refresh** or command **Blueprint: Refresh Graph** |
 
-## Команды
+## Commands
 
-| Команда | Описание |
+| Command | Description |
 |---|---|
-| `Blueprint: Open Project Graph` | Открыть полноэкранный blueprint |
-| `Blueprint: Refresh Graph` | Пересканировать проект |
+| `Blueprint: Open Project Graph` | Open full blueprint panel |
+| `Blueprint: Refresh Graph` | Rescan workspace |
 
-## Настройки
+## Settings
 
-В `settings.json` / UI Settings → **Kodik Blueprint**:
-
-| Setting | Default | Описание |
+| Setting | Default | Description |
 |---|---|---|
-| `kodikBlueprint.autoOpenOnStartup` | `true` | Открывать граф при активации |
-| `kodikBlueprint.maxFiles` | `800` | Лимит файлов для анализа |
-| `kodikBlueprint.exclude` | `node_modules`, `dist`, `.git`, … | Glob-исключения |
-
-Пример:
+| `kodikBlueprint.autoOpenOnStartup` | `true` | Open graph on activate |
+| `kodikBlueprint.maxFiles` | `800` | Max files to analyze |
+| `kodikBlueprint.exclude` | `node_modules`, `dist`, … | Glob excludes |
 
 ```json
 {
@@ -121,34 +137,22 @@ code --extensionDevelopmentPath="$PWD" /path/to/any/project
 
 ---
 
-## Сборка для GitHub / релиза
+## Publish to GitHub
 
-### 1. Клонировать и собрать
+### 1. Build & package
 
 ```bash
 git clone https://github.com/<YOUR_USER>/kodik-blueprint.git
 cd kodik-blueprint
 npm install
 npm run compile
-```
-
-Проверка: должен появиться `out/extension.js`.
-
-### 2. Упаковать VSIX
-
-```bash
-npm install -g @vscode/vsce
-# или разово:
 npx @vscode/vsce package --no-dependencies
+# → kodik-blueprint-0.1.0.vsix
 ```
 
-Получите файл вида `kodik-blueprint-0.1.0.vsix`.
-
-### 3. Залить на GitHub
+### 2. Push the repo
 
 ```bash
-# один раз
-git init   # если ещё не репозиторий
 git add .
 git commit -m "Initial release: Kodik Blueprint graph viewer"
 git branch -M main
@@ -156,28 +160,26 @@ git remote add origin https://github.com/<YOUR_USER>/kodik-blueprint.git
 git push -u origin main
 ```
 
-Релиз с артефактом:
+### 3. Attach VSIX to a Release
 
 ```bash
 gh release create v0.1.0 kodik-blueprint-0.1.0.vsix \
   --title "v0.1.0" \
-  --notes "First public blueprint viewer for Kodik/VS Code."
+  --notes "First public blueprint viewer for Kodik / VS Code."
 ```
 
-### 4. Что не коммитить
+### What not to commit
 
-Уже в `.gitignore`:
+Already in `.gitignore`:
 
 - `node_modules/`
-- `out/` — *опционально*: для open-source обычно коммитят исходники и собирают в CI; `out/` можно не пушить
+- `out/` (build from source; do not push unless you want prebuilt JS)
 - `*.vsix`
 - `*.log`
 
-Если хотите, чтобы клон работал без `npm run compile`, уберите `out/` из `.gitignore` и закоммитьте сборку (не рекомендуется).
+### Optional CI
 
-### 5. Минимальный CI (опционально)
-
-Создайте `.github/workflows/ci.yml`:
+`.github/workflows/ci.yml`:
 
 ```yaml
 name: CI
@@ -199,65 +201,60 @@ jobs:
 
 ---
 
-## Структура репозитория
+## Repository layout
 
 ```
 kodik-blueprint/
-├── media/                 # UI blueprint (canvas CSS/JS)
+├── media/            # canvas UI (CSS/JS)
 ├── src/
-│   ├── extension.ts       # activate / commands
-│   ├── analyzer/          # сканер проекта + парсеры
-│   └── webview/           # HTML + WebviewViewProvider
-├── out/                   # результат tsc (после compile)
-├── package.json           # манифест расширения
+│   ├── extension.ts  # activation + commands
+│   ├── analyzer/     # project scanner + language parsers
+│   └── webview/      # HTML + WebviewViewProvider
+├── out/              # tsc output (after npm run compile)
+├── package.json      # extension manifest
 ├── tsconfig.json
 └── README.md
 ```
 
-## Совместимость
+## Compatibility
 
-| Среда | Статус |
+| Host | Status |
 |---|---|
-| Kodik | Целевая (VS Code Extension API) |
-| VS Code | Да |
-| Cursor | Да (как VS Code extension) |
-| Open VSX / Marketplace | Можно опубликовать отдельно через `vsce publish` / `ovsx`
-
-Kodik = AI-IDE на базе VS Code, поэтому обычные расширения ставятся как VSIX / через Extension Host.
+| Kodik | Target (VS Code Extension API) |
+| VS Code | Yes |
+| Cursor | Yes |
+| Open VSX / Marketplace | Publish separately via `vsce` / `ovsx` |
 
 ---
 
 ## Troubleshooting
 
-**Граф пустой**  
-Откройте папку проекта (File → Open Folder), не одиночный файл.
+**Empty graph** — open a folder (`File → Open Folder`), not a single file.
 
-**«truncated» в статистике**  
-Увеличьте `kodikBlueprint.maxFiles` или сузьте `exclude`.
+**`truncated` in stats** — raise `kodikBlueprint.maxFiles` or tighten `exclude`.
 
-**Импорты не рисуются**  
-Сейчас резолвятся в основном relative (`./`, `../`). Пакетные импорты (`lodash`, `react`) пока без рёбер.
+**No import edges** — only relative imports (`./`, `../`) are resolved for now.
 
-**Расширение не активируется в Kodik**  
-Убедитесь, что VSIX установлен и окно перезагружено: `Developer: Reload Window`.
+**Extension not loading in Kodik** — reinstall VSIX, then `Developer: Reload Window`.
 
-**F5 не работает**  
-Нужны `.vscode/launch.json` (уже в репо) и скомпилированный `out/`.
+**F5 does nothing** — need `.vscode/launch.json` (included) and compiled `out/`.
+
+**AppImage won't start** — `chmod +x Kodik-*.AppImage`; on some distros install `libfuse2`.
 
 ---
 
 ## Roadmap
 
-- [ ] Call-graph (вызовы функций), не только imports
-- [ ] Tree-sitter парсеры вместо regex
-- [ ] Поиск / фильтр по символам
-- [ ] Сохранение layout и закладок
-- [ ] Автокластеризация пакетов
+- [ ] Call-graph edges (not only imports)
+- [ ] Tree-sitter parsers
+- [ ] Symbol search / filter
+- [ ] Persist layout & bookmarks
+- [ ] Auto package clustering
 
 ## License
 
-MIT (или укажите свою перед публикацией).
+MIT
 
-## Автор
+## Author
 
-Сделано для Kodik IDE — blueprint-чтение больших кодовых баз без документации.
+Built for Kodik IDE — blueprint reading of large codebases without docs.
